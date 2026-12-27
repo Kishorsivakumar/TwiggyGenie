@@ -461,7 +461,7 @@ export default function App() {
     setMessages((prev) => [...prev, { role: "user", text, tools: [] }, { role: "assistant", text: "", tools: [] }]);
 
     try {
-      const res = await fetch("/api/chat/stream", {
+      const res = await fetch(getApiUrl("/api/chat/stream"), {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ message: text, session_id: activeSessionId }),
