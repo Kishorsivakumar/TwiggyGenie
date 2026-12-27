@@ -1,4 +1,4 @@
-import { restaurantImg } from "./api.js";
+import { restaurantImg, getApiUrl } from "./api.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   apiFetch,
@@ -23,14 +23,14 @@ function getTimeAndWeatherSuggestion(city, tempC) {
   const hr = new Date().getHours();
   if (tempC !== null && tempC >= 30) {
     return {
-      title: `${tempC}°C & Warm in ${city}`,
+      title: `${tempC}Ã‚Â°C & Warm in ${city}`,
       prompt: "Order Healthy under 350",
       subtitle: "Cool down with a fresh Healthy bowl or cold dessert.",
     };
   }
   if (tempC !== null && tempC <= 22) {
     return {
-      title: `${tempC}°C & Breezy in ${city}`,
+      title: `${tempC}Ã‚Â°C & Breezy in ${city}`,
       prompt: "Order something spicy under 300",
       subtitle: "Perfect weather for hot chai, pakoras, or spicy biryani.",
     };
@@ -122,7 +122,7 @@ export default function App() {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "Hi! I'm Twiggy Genie (powered by LangGraph & Gemini Flash-Lite over MCP). Ask me in English or Hinglish — I'll respect your diet, allergens, and budget, and always preview before ordering.",
+      text: "Hi! I'm Twiggy Genie (powered by LangGraph & Gemini Flash-Lite over MCP). Ask me in English or Hinglish Ã¢â‚¬â€ I'll respect your diet, allergens, and budget, and always preview before ordering.",
       tools: [],
     },
   ]);
@@ -242,7 +242,7 @@ export default function App() {
       setSseLive(false);
       return;
     }
-    const es = new EventSource(`/api/orders/stream/live?token=${encodeURIComponent(token)}`);
+    const es = new EventSource(getApiUrl(`/api/orders/stream/live?token=${encodeURIComponent(token)}`));
     es.onopen = () => setSseLive(true);
     es.onmessage = (ev) => {
       try {
@@ -254,7 +254,7 @@ export default function App() {
             ...prev,
             {
               role: "assistant",
-              text: `📦 **Live Order Update**: Order #${data.order_id} from **${data.restaurant_name || "Restaurant"}** is now **${data.status.replaceAll("_", " ")}** (ETA ${data.eta_mins} mins).`,
+              text: `Ã°Å¸â€œÂ¦ **Live Order Update**: Order #${data.order_id} from **${data.restaurant_name || "Restaurant"}** is now **${data.status.replaceAll("_", " ")}** (ETA ${data.eta_mins} mins).`,
               tools: [],
             },
           ]);
@@ -331,7 +331,7 @@ export default function App() {
   // Load shared group order if ?group=grp_... is in URL
   useEffect(() => {
     if (!groupOrderId) return;
-    fetch(`/api/group-orders/${encodeURIComponent(groupOrderId)}`)
+    fetch(getApiUrl(`/api/group-orders/${encodeURIComponent(groupOrderId)}`))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d) {
@@ -432,7 +432,7 @@ export default function App() {
     if (!preview) return;
     if (preview.requires_extra_confirmation && !awaitingExtraConfirm) {
       setAwaitingExtraConfirm(true);
-      showToast("Order exceeds ₹2,000. Click Final Confirm to place.", "info");
+      showToast("Order exceeds Ã¢â€šÂ¹2,000. Click Final Confirm to place.", "info");
       return;
     }
     try {
@@ -533,16 +533,16 @@ export default function App() {
         <div className="market-nav">
           <div className="market-nav-top">
           <a href="#discover" className="brand" onClick={(e) => { e.preventDefault(); setView("discover"); }}>
-            <span className="brand-symbol" aria-hidden="true">✦</span><span className="brand-word"><strong>Twiggy</strong><small>GENIE</small></span>
+            <span className="brand-symbol" aria-hidden="true">Ã¢Å“Â¦</span><span className="brand-word"><strong>Twiggy</strong><small>GENIE</small></span>
           </a>
 
           <nav className="service-tabs" aria-label="Twiggy services">
             {[
-              ["discover", "🍽️", "Food"],
-              ["restaurants", "◉", "Restaurants"],
-              ["quick", "⚡", "Quick delivery"],
-              ["genie", "✨", "Ask Genie"],
-              ["orders", "🧾", "My orders"],
+              ["discover", "Ã°Å¸ÂÂ½Ã¯Â¸Â", "Food"],
+              ["restaurants", "Ã¢â€”â€°", "Restaurants"],
+              ["quick", "Ã¢Å¡Â¡", "Quick delivery"],
+              ["genie", "Ã¢Å“Â¨", "Ask Genie"],
+              ["orders", "Ã°Å¸Â§Â¾", "My orders"],
             ].map(([id, icon, label]) => (
               <button
                 key={id}
@@ -554,19 +554,19 @@ export default function App() {
             ))}
           </nav>
           <button className="delivery-location" onClick={() => user ? setView("profile") : setAuthModalOpen(true)}>
-            <span aria-hidden="true">⌖</span><small>Deliver to</small><strong>{user?.address || "Set your address"}, {user?.city || ""}</strong><span className="location-chevron">›</span>
+            <span aria-hidden="true">Ã¢Å’â€“</span><small>Deliver to</small><strong>{user?.address || "Set your address"}, {user?.city || ""}</strong><span className="location-chevron">Ã¢â‚¬Âº</span>
           </button>
           </div>
 
           <div className="market-nav-bottom">
             <form className="header-search" onSubmit={(e) => { e.preventDefault(); const q = headerSearch.trim(); if (!q) return; setRestSearch(q); setView("restaurants"); }}>
-              <span aria-hidden="true">⌕</span>
+              <span aria-hidden="true">Ã¢Å’â€¢</span>
               <input value={headerSearch} onChange={(e) => setHeaderSearch(e.target.value)} placeholder="Search restaurants, dishes and more" aria-label="Search restaurants and dishes" />
               <button type="submit">Search</button>
             </form>
             <button className="header-group" onClick={openOrCreateGroupOrder}>Group order</button>
             <button className="header-account" onClick={() => (user ? setView("profile") : setAuthModalOpen(true))}>
-              <span aria-hidden="true">♙</span>{user ? user.name.split(" ")[0] : "Login"}<span className="account-chevron">⌄</span>
+              <span aria-hidden="true">Ã¢â„¢â„¢</span>{user ? user.name.split(" ")[0] : "Login"}<span className="account-chevron">Ã¢Å’â€ž</span>
             </button>
             <button className="btn btn-soft" onClick={() => setView("cart")} aria-label="Open Cart">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
@@ -611,12 +611,12 @@ export default function App() {
         {/* 1. DISCOVER */}
         {view === "discover" && (
           <section className="view">
-          {showSuggestion && (() => { const sug = getTimeAndWeatherSuggestion(user?.city || "Bengaluru", weatherTemp); return <aside className="suggestion-popup" role="status"><button type="button" className="suggestion-close" aria-label="Dismiss suggestion" onClick={() => setShowSuggestion(false)}>×</button><strong>{sug.title}</strong><p>{sug.subtitle}</p><button type="button" className="btn btn-soft btn-sm" onClick={() => { setShowSuggestion(false); sendGenieMessage(sug.prompt); }}>Try: {sug.prompt}</button></aside>; })()}
+          {showSuggestion && (() => { const sug = getTimeAndWeatherSuggestion(user?.city || "Bengaluru", weatherTemp); return <aside className="suggestion-popup" role="status"><button type="button" className="suggestion-close" aria-label="Dismiss suggestion" onClick={() => setShowSuggestion(false)}>Ãƒâ€”</button><strong>{sug.title}</strong><p>{sug.subtitle}</p><button type="button" className="btn btn-soft btn-sm" onClick={() => { setShowSuggestion(false); sendGenieMessage(sug.prompt); }}>Try: {sug.prompt}</button></aside>; })()}
             <div className="hero-card marketplace-hero">
               <div className="hero-content">
-                <span className="hero-location">⌖ <span>Delivering around</span> {user?.city || "your city"}</span>
+                <span className="hero-location">Ã¢Å’â€“ <span>Delivering around</span> {user?.city || "your city"}</span>
                 <h1>Good food. Great local finds.</h1>
-                <p>Discover restaurants and dishes, or tell Genie what you’re craving. Your saved diet and allergen preferences are checked along the way.</p>
+                <p>Discover restaurants and dishes, or tell Genie what youÃ¢â‚¬â„¢re craving. Your saved diet and allergen preferences are checked along the way.</p>
                 <form
                   className="hero-search"
                   onSubmit={(e) => {
@@ -631,13 +631,13 @@ export default function App() {
                     type="text"
                     value={heroInput}
                     onChange={(e) => setHeroInput(e.target.value)}
-                    placeholder="Search dishes or ask Genie: something spicy under ₹300..."
+                    placeholder="Search dishes or ask Genie: something spicy under Ã¢â€šÂ¹300..."
                   />
                   <button type="submit" className="btn btn-primary">Ask Genie</button>
                 </form>
                 <div className="hero-chips">
                   {[
-                    ["Order something spicy under ₹300.", "Spicy under ₹300"],
+                    ["Order something spicy under Ã¢â€šÂ¹300.", "Spicy under Ã¢â€šÂ¹300"],
                     ["Find Jain-friendly food without peanuts.", "Jain & Peanut-Free"],
                     ["Something that arrives within 30 minutes.", "Under 30 mins"],
                     ["Kuch spicy veg suggest karo.", "Hinglish: Spicy Veg"],
@@ -677,14 +677,14 @@ export default function App() {
             </div>
             <div className="marketplace-promos">
               {[
-                { mark: "₹", title: "Everyday favourites", text: "Find a satisfying meal under ₹300.", prompt: "Find safe food under ₹300", tone: "promo-coral" },
-                { mark: "✳", title: "Jain-friendly picks", text: "Browse dishes that match Jain preferences.", prompt: "Find Jain-friendly dishes", tone: "promo-sage" },
-                { mark: "◷", title: "Short on time?", text: "Ask Genie for meals under 30 minutes.", prompt: "Find food that arrives within 30 minutes", tone: "promo-gold" },
+                { mark: "Ã¢â€šÂ¹", title: "Everyday favourites", text: "Find a satisfying meal under Ã¢â€šÂ¹300.", prompt: "Find safe food under Ã¢â€šÂ¹300", tone: "promo-coral" },
+                { mark: "Ã¢Å“Â³", title: "Jain-friendly picks", text: "Browse dishes that match Jain preferences.", prompt: "Find Jain-friendly dishes", tone: "promo-sage" },
+                { mark: "Ã¢â€”Â·", title: "Short on time?", text: "Ask Genie for meals under 30 minutes.", prompt: "Find food that arrives within 30 minutes", tone: "promo-gold" },
               ].map((offer) => (
                 <button className={`marketplace-promo ${offer.tone}`} key={offer.title} onClick={() => sendGenieMessage(offer.prompt)}>
                   <span className="promo-mark" aria-hidden="true">{offer.mark}</span>
                   <span className="promo-copy"><strong>{offer.title}</strong><small>{offer.text}</small></span>
-                  <span className="promo-arrow" aria-hidden="true">↗</span>
+                  <span className="promo-arrow" aria-hidden="true">Ã¢â€ â€”</span>
                 </button>
               ))}
             </div>
@@ -703,21 +703,21 @@ export default function App() {
             </div>
 
             {!token ? (
-              <div className="empty-state">Sign in (or click Sign In → One-Click Demo User) to browse live restaurants tailored to your diet and city.</div>
+              <div className="empty-state">Sign in (or click Sign In Ã¢â€ â€™ One-Click Demo User) to browse live restaurants tailored to your diet and city.</div>
             ) : (
               <div className="card-grid discover-rest-grid">
                 {discoverRests.map((r) => (
                   <article key={r.id} className="rest-card">
                     <FoodImg src={restaurantImg(r.cuisine, r.id)} alt={r.name} />
                     <div className="card-body">
-                      <div className="card-meta"><strong>{r.name}</strong><span className="rating-pill">★ {r.rating}</span></div>
+                      <div className="card-meta"><strong>{r.name}</strong><span className="rating-pill">Ã¢Ëœâ€¦ {r.rating}</span></div>
                       <div className="card-meta">
-                        <span>{r.cuisine} · {r.city}</span>
+                        <span>{r.cuisine} Ã‚Â· {r.city}</span>
                         <span>{r.is_open ? `${r.min_eta_mins || r.travel_time_mins + 15} mins` : <span className="badge badge-closed">Closed</span>}</span>
                       </div>
                       <p className="muted small">{r.description}</p>
                       <div className="card-meta" style={{ marginTop: "auto" }}>
-                        <span>{r.min_price ? `From ₹${r.min_price}` : `Band ${r.price_band}/4`}</span>
+                        <span>{r.min_price ? `From Ã¢â€šÂ¹${r.min_price}` : `Band ${r.price_band}/4`}</span>
                         <button className="btn btn-soft btn-sm" onClick={() => { setSelectedRestId(r.id); setView("restaurant-detail"); }}>View Menu</button>
                       </div>
                     </div>
@@ -737,7 +737,7 @@ export default function App() {
                     <div className="card-body">
                       <div className="card-meta"><strong>{d.name}</strong><DietBadges vegType={d.veg_type} jain={d.jain_friendly} /></div>
                       <div className="card-meta"><span>{d.restaurant_name}</span><span>{d.eta_mins} mins</span></div>
-                      <div className="card-meta"><span>Spice {d.spice_level}/5 · ★ {d.rating}</span><strong>₹{d.price}</strong></div>
+                      <div className="card-meta"><span>Spice {d.spice_level}/5 Ã‚Â· Ã¢Ëœâ€¦ {d.rating}</span><strong>Ã¢â€šÂ¹{d.price}</strong></div>
                       <button className="btn btn-primary btn-sm" style={{ marginTop: "auto" }} onClick={() => addDishToCart(d.id, 1)}>Add to Cart</button>
                     </div>
                   </article>
@@ -782,14 +782,14 @@ export default function App() {
                   <article key={r.id} className="rest-card">
                     <FoodImg src={restaurantImg(r.cuisine, r.id)} alt={r.cuisine + " food"} />
                     <div className="card-body">
-                      <div className="card-meta"><strong>{r.name}</strong><span className="rating-pill">★ {r.rating}</span></div>
+                      <div className="card-meta"><strong>{r.name}</strong><span className="rating-pill">Ã¢Ëœâ€¦ {r.rating}</span></div>
                       <div className="card-meta">
-                        <span>{r.cuisine} · {r.city}</span>
+                        <span>{r.cuisine} Ã‚Â· {r.city}</span>
                         <span>{r.is_open ? `${r.min_eta_mins || r.travel_time_mins + 15} mins` : <span className="badge badge-closed">Closed</span>}</span>
                       </div>
                       <p className="muted small">{r.description}</p>
                       <div className="card-meta" style={{ marginTop: "auto" }}>
-                        <span>{r.min_price ? `From ₹${r.min_price}` : `Band ${r.price_band}/4`}</span>
+                        <span>{r.min_price ? `From Ã¢â€šÂ¹${r.min_price}` : `Band ${r.price_band}/4`}</span>
                         <button className="btn btn-soft btn-sm" onClick={() => { setSelectedRestId(r.id); setView("restaurant-detail"); }}>View Menu</button>
                       </div>
                     </div>
@@ -803,12 +803,12 @@ export default function App() {
         {/* 3. RESTAURANT DETAIL */}
         {view === "restaurant-detail" && menuData && (
           <section className="view">
-            <button className="btn btn-ghost btn-sm" onClick={() => setView("restaurants")}>← Back to Restaurants</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setView("restaurants")}>Ã¢â€ Â Back to Restaurants</button>
             <div className="detail-hero card">
               <FoodImg src={cuisineImg(menuData.restaurant.cuisine)} alt={menuData.restaurant.name} />
               <div>
-                <div className="card-meta"><h1>{menuData.restaurant.name}</h1><span className="rating-pill">★ {menuData.restaurant.rating}</span></div>
-                <p className="muted">{menuData.restaurant.cuisine} · {menuData.restaurant.city} · Hours: {menuData.restaurant.open_hours} · Travel ~{menuData.restaurant.travel_time_mins} mins</p>
+                <div className="card-meta"><h1>{menuData.restaurant.name}</h1><span className="rating-pill">Ã¢Ëœâ€¦ {menuData.restaurant.rating}</span></div>
+                <p className="muted">{menuData.restaurant.cuisine} Ã‚Â· {menuData.restaurant.city} Ã‚Â· Hours: {menuData.restaurant.open_hours} Ã‚Â· Travel ~{menuData.restaurant.travel_time_mins} mins</p>
                 <p style={{ margin: "8px 0" }}>{menuData.restaurant.description}</p>
                 {menuData.restaurant.is_open ? <span className="badge badge-veg">Open Now</span> : <span className="badge badge-closed">Currently Closed</span>}
               </div>
@@ -828,11 +828,11 @@ export default function App() {
                       <strong>{d.name}</strong>
                       <DietBadges vegType={d.veg_type} jain={d.jain_friendly} />
                     </div>
-                    <p className="muted small">Spice {d.spice_level}/5 · ETA {d.eta_mins} mins · ★ {d.rating}</p>
+                    <p className="muted small">Spice {d.spice_level}/5 Ã‚Â· ETA {d.eta_mins} mins Ã‚Â· Ã¢Ëœâ€¦ {d.rating}</p>
                     <p className="muted small">Allergens: {d.allergens?.length ? d.allergens.join(", ") : "None listed"}</p>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "space-between" }}>
-                    <strong>₹{d.price}</strong>
+                    <strong>Ã¢â€šÂ¹{d.price}</strong>
                     <button className="btn btn-primary btn-sm" disabled={!menuData.restaurant.is_open || !d.is_available} onClick={() => addDishToCart(d.id, 1)}>Add</button>
                   </div>
                 </div>
@@ -877,7 +877,7 @@ export default function App() {
                 <div className="panel-head">
                   <div>
                     <h2>Twiggy Genie AI</h2>
-                    <p className="muted small">{user ? `${user.city} · ${user.diet.toUpperCase()} · Budget ₹${user.budget}` : "Sign in to apply your dietary & allergen guardrails."}</p>
+                    <p className="muted small">{user ? `${user.city} Ã‚Â· ${user.diet.toUpperCase()} Ã‚Â· Budget Ã¢â€šÂ¹${user.budget}` : "Sign in to apply your dietary & allergen guardrails."}</p>
                   </div>
                   <div className="panel-actions">
                     <button
@@ -894,7 +894,7 @@ export default function App() {
                     <div key={idx} className={`msg ${m.role}`}>
                       {m.tools?.length > 0 && (
                         <div className="muted small" style={{ marginBottom: 4 }}>
-                          {m.tools.map((tc) => humanizeToolCall(tc)).join(" · ")}
+                          {m.tools.map((tc) => humanizeToolCall(tc)).join(" Ã‚Â· ")}
                         </div>
                       )}
                       <div className="msg-bubble" dangerouslySetInnerHTML={{ __html: formatSafeMarkdown(m.text) }} />
@@ -903,7 +903,7 @@ export default function App() {
                   <div ref={chatEndRef} />
                 </div>
 
-                {!chatInput && <div className="starter-list" aria-label="Starter prompts"><span className="starter-label">Try:</span>{[["Spicy under ₹300", "Order something spicy under ₹300."], ["Jain, no peanuts", "Find Jain-friendly food without peanuts."], ["Make it two", "Make it two."], ["Less spicy paneer", "Swap the paneer for something less spicy."], ["Previous order", "Show me my previous order."], ["Spicy veg", "Kuch spicy veg suggest karo."]].map(([label, prompt]) => <button type="button" key={label} className="starter-btn" title={prompt} onClick={() => sendGenieMessage(prompt)}>{label}</button>)}</div>}
+                {!chatInput && <div className="starter-list" aria-label="Starter prompts"><span className="starter-label">Try:</span>{[["Spicy under Ã¢â€šÂ¹300", "Order something spicy under Ã¢â€šÂ¹300."], ["Jain, no peanuts", "Find Jain-friendly food without peanuts."], ["Make it two", "Make it two."], ["Less spicy paneer", "Swap the paneer for something less spicy."], ["Previous order", "Show me my previous order."], ["Spicy veg", "Kuch spicy veg suggest karo."]].map(([label, prompt]) => <button type="button" key={label} className="starter-btn" title={prompt} onClick={() => sendGenieMessage(prompt)}>{label}</button>)}</div>}
                                 {(activeOrder || messages.some((m) => m.tools?.some((t) => t.result && ["preview_order", "place_order"].includes(t.tool) && !t.result?.error))) && (<div className="quick-replies">
                   {[["yes", "Yes, confirm"], ["no, cancel", "No, cancel"], ["Make it two.", "Make it two"], ["Track my order.", "Track order"]].map(([p, label]) => (
                     <button key={label} className="chip" onClick={() => sendGenieMessage(p)}>{label}</button>
@@ -959,7 +959,7 @@ export default function App() {
                 </div>
                 <div className="safety-box">
                   {user ? (
-                    <><strong>Dietary Guardrails Active</strong><div>Diet: {user.diet} · Allergens: {(user.allergens || []).join(", ") || "none"} · Max ₹{user.budget}</div></>
+                    <><strong>Dietary Guardrails Active</strong><div>Diet: {user.diet} Ã‚Â· Allergens: {(user.allergens || []).join(", ") || "none"} Ã‚Â· Max Ã¢â€šÂ¹{user.budget}</div></>
                   ) : (
                     <><strong>Not signed in</strong><div>Sign in to activate diet &amp; allergen protection.</div></>
                   )}
@@ -972,7 +972,7 @@ export default function App() {
                       <div className="muted small">From <strong>{cart.restaurant?.name}</strong></div>
                       {cart.items.map((i) => (
                         <div key={i.dish_id} className="cart-row">
-                          <div><strong>{i.dish_name}</strong><div className="muted small">₹{i.unit_price} each</div></div>
+                          <div><strong>{i.dish_name}</strong><div className="muted small">Ã¢â€šÂ¹{i.unit_price} each</div></div>
                           <div className="qty-ctrl">
                             <button onClick={() => updateCartQty(i.dish_id, i.quantity - 1)}>-</button>
                             <span>{i.quantity}</span>
@@ -981,8 +981,8 @@ export default function App() {
                         </div>
                       ))}
                       <div className="small" style={{ marginTop: 8 }}>
-                        <div>Subtotal: ₹{cart.subtotal} · Fee: ₹{cart.delivery_fee}</div>
-                        <strong>Total: ₹{cart.total_amount} · ETA {cart.eta_mins} mins</strong>
+                        <div>Subtotal: Ã¢â€šÂ¹{cart.subtotal} Ã‚Â· Fee: Ã¢â€šÂ¹{cart.delivery_fee}</div>
+                        <strong>Total: Ã¢â€šÂ¹{cart.total_amount} Ã‚Â· ETA {cart.eta_mins} mins</strong>
                       </div>
                     </>
                   )}
@@ -1013,13 +1013,13 @@ export default function App() {
                     <div key={i.dish_id} className="cart-row">
                       <div>
                         <strong>{i.dish_name}</strong> <DietBadges vegType={i.veg_type} jain={i.jain_friendly} />
-                        <div className="muted small">₹{i.unit_price} · ETA {i.eta_mins}m</div>
+                        <div className="muted small">Ã¢â€šÂ¹{i.unit_price} Ã‚Â· ETA {i.eta_mins}m</div>
                       </div>
                       <div className="qty-ctrl">
                         <button onClick={() => updateCartQty(i.dish_id, i.quantity - 1)}>-</button>
                         <span>{i.quantity}</span>
                         <button onClick={() => updateCartQty(i.dish_id, i.quantity + 1)}>+</button>
-                        <strong style={{ marginLeft: 8 }}>₹{i.line_total}</strong>
+                        <strong style={{ marginLeft: 8 }}>Ã¢â€šÂ¹{i.line_total}</strong>
                       </div>
                     </div>
                   ))
@@ -1029,22 +1029,22 @@ export default function App() {
                 <h2>Order Summary &amp; Preview</h2>
                 {cart?.items?.length ? (
                   <>
-                    <p>Subtotal: <strong>₹{cart.subtotal}</strong></p>
-                    <p>Delivery Fee: <strong>₹{cart.delivery_fee}</strong></p>
-                    <p style={{ fontSize: 18, margin: "6px 0" }}>Total: <strong>₹{cart.total_amount}</strong></p>
+                    <p>Subtotal: <strong>Ã¢â€šÂ¹{cart.subtotal}</strong></p>
+                    <p>Delivery Fee: <strong>Ã¢â€šÂ¹{cart.delivery_fee}</strong></p>
+                    <p style={{ fontSize: 18, margin: "6px 0" }}>Total: <strong>Ã¢â€šÂ¹{cart.total_amount}</strong></p>
                     <p className="muted small">Estimated Delivery: {cart.eta_mins} mins</p>
                     {preview && (
                       <div className="preview-box">
                         <strong>Order Preview Ready</strong>
                         <div>Confirmation ID: <code>{preview.confirmation_id}</code></div>
                         <div>Delivering to: {preview.delivery_address}</div>
-                        {preview.requires_extra_confirmation && <div style={{ color: "var(--danger)", marginTop: 6 }}><strong>High-value order (&gt; ₹2,000):</strong> Second confirmation required.</div>}
+                        {preview.requires_extra_confirmation && <div style={{ color: "var(--danger)", marginTop: 6 }}><strong>High-value order (&gt; Ã¢â€šÂ¹2,000):</strong> Second confirmation required.</div>}
                       </div>
                     )}
                     <div className="checkout-actions">
                       {preview ? (
                         <>
-                          <button className="btn btn-primary" onClick={confirmCheckout}>{awaitingExtraConfirm ? "Final Confirm (> ₹2,000)" : "Confirm Order"}</button>
+                          <button className="btn btn-primary" onClick={confirmCheckout}>{awaitingExtraConfirm ? "Final Confirm (> Ã¢â€šÂ¹2,000)" : "Confirm Order"}</button>
                           <button className="btn btn-ghost" onClick={() => { setPreview(null); setAwaitingExtraConfirm(false); }}>Cancel / Go Back</button>
                         </>
                       ) : (
@@ -1081,8 +1081,8 @@ export default function App() {
                   return (
                     <article key={o.order_id} className="card order-card">
                       <div className="card-meta">
-                        <strong>Order #{o.order_id} · {o.restaurant_name}</strong>
-                        <strong>₹{o.total_amount} · ETA {o.eta_mins} mins</strong>
+                        <strong>Order #{o.order_id} Ã‚Â· {o.restaurant_name}</strong>
+                        <strong>Ã¢â€šÂ¹{o.total_amount} Ã‚Â· ETA {o.eta_mins} mins</strong>
                       </div>
                       <div className="muted small">{o.items.map((i) => `${i.quantity}x ${i.dish_name}`).join(", ")}</div>
                       <div className="timeline">
@@ -1173,11 +1173,11 @@ export default function App() {
                   </label>
                 </div>
                 <label>Allergens <input type="text" value={profileForm.allergens} onChange={(e) => setProfileForm({ ...profileForm, allergens: e.target.value })} /></label>
-                <label>Default Budget (₹) <input type="number" min="50" step="50" value={profileForm.budget} onChange={(e) => setProfileForm({ ...profileForm, budget: e.target.value })} required /></label>
+                <label>Default Budget (Ã¢â€šÂ¹) <input type="number" min="50" step="50" value={profileForm.budget} onChange={(e) => setProfileForm({ ...profileForm, budget: e.target.value })} required /></label>
                 <label>Delivery Address <input type="text" value={profileForm.address} onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })} required /></label>
                 <p className="muted">Look up your address to fill the drop-off pin automatically, or leave coordinates blank to estimate from the city center.</p>
                 <button type="button" className="btn btn-ghost" disabled={geocodingTarget === "profile"} onClick={() => findDropoffCoordinates("profile")}>
-                  {geocodingTarget === "profile" ? "Finding address…" : "Find pin from address"}
+                  {geocodingTarget === "profile" ? "Finding addressÃ¢â‚¬Â¦" : "Find pin from address"}
                 </button>
                 <small className="muted">Address lookup uses OpenStreetMap. Enter a full address for the best result.</small>
                 <div className="form-row">
@@ -1192,11 +1192,11 @@ export default function App() {
                   <strong>Active Safety Rules</strong>
                   <div>Diet: <strong>{user?.diet}</strong></div>
                   <div>Blocked Allergens: <strong>{(user?.allergens || []).join(", ") || "None"}</strong></div>
-                  <div>Max Budget: <strong>₹{user?.budget}</strong></div>
+                  <div>Max Budget: <strong>Ã¢â€šÂ¹{user?.budget}</strong></div>
                 </div>
                 <div className="usual-box">
                   {orders[0] ? (
-                    <><strong>Last Order ({orders[0].restaurant_name})</strong><div>{orders[0].items.map((i) => `${i.quantity}x ${i.dish_name}`).join(", ")} · ₹{orders[0].total_amount}</div></>
+                    <><strong>Last Order ({orders[0].restaurant_name})</strong><div>{orders[0].items.map((i) => `${i.quantity}x ${i.dish_name}`).join(", ")} Ã‚Â· Ã¢â€šÂ¹{orders[0].total_amount}</div></>
                   ) : (
                     <span className="muted">No past orders yet.</span>
                   )}
@@ -1226,7 +1226,7 @@ export default function App() {
           {widgetMinimized ? (
             <div className="lw-head">
               <span className="lw-live-dot">LIVE</span>
-              <strong className="small">#{activeOrder.order_id} · {activeOrder.restaurant_name}</strong>
+              <strong className="small">#{activeOrder.order_id} Ã‚Â· {activeOrder.restaurant_name}</strong>
               <button className="btn btn-ghost btn-xs" onClick={() => setWidgetMinimized(false)}>Expand</button>
             </div>
           ) : (
@@ -1248,16 +1248,16 @@ export default function App() {
                     <span className="lw-live-dot">{isActive ? "LIVE TRACKING" : activeOrder.status}</span>
                     <div style={{ display: "flex", gap: 4 }}>
                       <button className="btn btn-ghost btn-xs" onClick={() => setWidgetMinimized(true)}>_</button>
-                      {!isActive && <button className="btn btn-ghost btn-xs" onClick={() => setWidgetDismissedId(activeOrder.order_id)}>✕</button>}
+                      {!isActive && <button className="btn btn-ghost btn-xs" onClick={() => setWidgetDismissedId(activeOrder.order_id)}>Ã¢Å“â€¢</button>}
                     </div>
                   </div>
                   <div className="lw-current"><span>ORDER STATUS</span><strong>{idx >= 0 ? stages[idx].label : activeOrder.status}</strong></div>
                   <div className="lw-order-summary">
-                    <strong>Order #{activeOrder.order_id} · {activeOrder.restaurant_name}</strong>
+                    <strong>Order #{activeOrder.order_id} Ã‚Â· {activeOrder.restaurant_name}</strong>
                     <span className="muted small">ETA {activeOrder.eta_mins}m</span>
                   </div>
                   <div className="muted small" style={{ marginTop: 2 }}>
-                    {(activeOrder.items || []).map((i) => `${i.quantity}x ${i.dish_name}`).join(", ")} · ₹{activeOrder.total_amount}
+                    {(activeOrder.items || []).map((i) => `${i.quantity}x ${i.dish_name}`).join(", ")} Ã‚Â· Ã¢â€šÂ¹{activeOrder.total_amount}
                   </div>
                   <div className="lw-progress-track"><div className="lw-progress-fill" style={{ width: `${pct}%` }} /></div>
                   {activeOrder.status === "CANCELLED" ? (
@@ -1297,9 +1297,9 @@ export default function App() {
           <div className="modal-card card">
             <div className="panel-head">
               <h2>Group Order ({groupData.group_id})</h2>
-              <button className="btn btn-ghost btn-xs" onClick={() => { setGroupData(null); setGroupOrderId(""); }}>✕</button>
+              <button className="btn btn-ghost btn-xs" onClick={() => { setGroupData(null); setGroupOrderId(""); }}>Ã¢Å“â€¢</button>
             </div>
-            <p className="muted small">City: {groupData.city} · Share link with friends:</p>
+            <p className="muted small">City: {groupData.city} Ã‚Â· Share link with friends:</p>
             <div style={{ display: "flex", gap: 6, margin: "6px 0 10px" }}>
               <input
                 type="text"
@@ -1324,8 +1324,8 @@ export default function App() {
               ) : (
                 groupData.items.map((it, idx) => (
                   <div key={idx} className="cart-row">
-                    <div><strong>{it.quantity}x {it.dish_name}</strong><div className="muted small">Added by {it.added_by} · {it.restaurant_name}</div></div>
-                    <strong>₹{it.price * it.quantity}</strong>
+                    <div><strong>{it.quantity}x {it.dish_name}</strong><div className="muted small">Added by {it.added_by} Ã‚Â· {it.restaurant_name}</div></div>
+                    <strong>Ã¢â€šÂ¹{it.price * it.quantity}</strong>
                   </div>
                 ))
               )}
@@ -1335,7 +1335,7 @@ export default function App() {
               onSubmit={async (e) => {
                 e.preventDefault();
                 try {
-                  const res = await fetch(`/api/group-orders/${encodeURIComponent(groupData.group_id)}/add`, {
+                  const res = await fetch(getApiUrl(`/api/group-orders/${encodeURIComponent(groupData.group_id)}/add`), {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ dish_id: groupDishId, quantity: 1, added_by: groupFriendName || "Friend" }),
@@ -1356,7 +1356,7 @@ export default function App() {
                   {groupDishes.length > 0 ? (
                     <select value={groupDishId} onChange={(e) => setGroupDishId(e.target.value)}>
                       {groupDishes.slice(0, 20).map((d) => (
-                        <option key={d.id} value={d.id}>{d.name} (₹{d.price})</option>
+                        <option key={d.id} value={d.id}>{d.name} (Ã¢â€šÂ¹{d.price})</option>
                       ))}
                     </select>
                   ) : (
@@ -1393,7 +1393,7 @@ export default function App() {
           <div className="modal-card card">
             <div className="panel-head">
               <h2>Welcome to Twiggy Genie</h2>
-              <button className="btn btn-ghost btn-xs" onClick={() => setAuthModalOpen(false)}>✕</button>
+              <button className="btn btn-ghost btn-xs" onClick={() => setAuthModalOpen(false)}>Ã¢Å“â€¢</button>
             </div>
             <div className="auth-tabs">
               <button className={`tab-btn ${authTab === "login" ? "active" : ""}`} onClick={() => setAuthTab("login")}>Log In</button>
@@ -1424,7 +1424,7 @@ export default function App() {
                     await handleAuthSuccess(d, "Signed in as Aarav Sharma (Demo).");
                   }}
                 >
-                  One-Click Demo User (Aarav · Veg · No Peanut)
+                  One-Click Demo User (Aarav Ã‚Â· Veg Ã‚Â· No Peanut)
                 </button>
               </form>
             ) : (
@@ -1471,11 +1471,11 @@ export default function App() {
                   </label>
                 </div>
                 <label>Allergens <input type="text" value={signupForm.allergens} onChange={(e) => setSignupForm({ ...signupForm, allergens: e.target.value })} /></label>
-                <label>Budget (₹) <input type="number" min="50" value={signupForm.budget} onChange={(e) => setSignupForm({ ...signupForm, budget: e.target.value })} /></label>
+                <label>Budget (Ã¢â€šÂ¹) <input type="number" min="50" value={signupForm.budget} onChange={(e) => setSignupForm({ ...signupForm, budget: e.target.value })} /></label>
                 <label>Address <input type="text" value={signupForm.address} onChange={(e) => setSignupForm({ ...signupForm, address: e.target.value })} required /></label>
                 <p className="muted">Look up your address to fill the drop-off pin automatically, or leave coordinates blank to estimate from the city center.</p>
                 <button type="button" className="btn btn-ghost" disabled={geocodingTarget === "signup"} onClick={() => findDropoffCoordinates("signup")}>
-                  {geocodingTarget === "signup" ? "Finding address…" : "Find pin from address"}
+                  {geocodingTarget === "signup" ? "Finding addressÃ¢â‚¬Â¦" : "Find pin from address"}
                 </button>
                 <small className="muted">Address lookup uses OpenStreetMap. Enter a full address for the best result.</small>
                 <div className="form-row">
